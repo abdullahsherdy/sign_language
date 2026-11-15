@@ -21,8 +21,10 @@ function loadSetting(key, fallback) {
 function saveSetting(key, value) {
   try {
     localStorage.setItem("bayan-" + key, JSON.stringify(value));
+    return true;
   } catch {
     // Storage is blocked: the site still works, it just won't remember.
+    return false;
   }
 }
 
@@ -34,6 +36,10 @@ const state = {
   search: "",
   quiz: null,
   data: null,
+  board: PersonalBoard.restore(loadSetting("board", null)),
+  boardEditing: false,
+  boardSearch: "",
+  boardSaved: true,
 };
 
 /* ---------- 2. Words in two languages ---------- */
@@ -42,7 +48,19 @@ const WORDS = {
   en: {
     skip: "Skip to content",
     navLabel: "Main",
-    navHome: "Home", navSigns: "Signs", navQuiz: "Practice", navExpress: "Express", navAbout: "About",
+    navHome: "Home", navSigns: "Signs", navQuiz: "Practice", navExpress: "Express", navBoard: "My board", navAbout: "About",
+    boardTitle: "My communication board", boardIntro: "Your words, close at hand. Tap a card to show it big and say it aloud.",
+    boardEmpty: "Make this space yours", boardEmptyText: "Choose the signs you use most, or add a personal phrase or name below.",
+    boardChoose: "Choose signs", boardAddPhrase: "Add a phrase or name", boardManage: "Arrange & edit", boardDone: "Done editing",
+    boardLocal: "Kept on this device. Clearing browser data removes your board.", boardUnsaved: "Your board is available only for this visit. Your browser could not save it.",
+    boardCount: "{n} of {max} cards", boardSearch: "Find a sign for your board", boardNoSigns: "No matching signs. Try another word.",
+    boardAdd: "Save to my board", boardRemoveSign: "Remove from my board", boardAdded: "Added to your board", boardRemoved: "Removed from your board",
+    boardEnglish: "English phrase or name", boardArabic: "Arabic phrase or name", boardPhraseHint: "Use either language or both. Up to 120 characters each. Text cards show your words without a sign video.",
+    boardEnglishPh: "For example: Please call my mum", boardArabicPh: "مثال: من فضلك اتصل بأمي",
+    boardSavePhrase: "Save phrase", boardEditPhrase: "Edit phrase", boardPhraseSaved: "Phrase saved", boardCancel: "Cancel editing",
+    boardTextCard: "Personal text", boardRemove: "Remove {w}", boardEarlier: "Move {w} earlier", boardLater: "Move {w} later", boardMoved: "Card order updated",
+    boardFull: "Your board is full (40 cards). Remove a card to add another.", boardPhraseEmpty: "Enter a phrase or name in at least one language.",
+    boardPhraseLong: "Keep each phrase to 120 characters or fewer.", boardInvalid: "That card could not be updated. Try again.",
     langBtn: "عربي", langLabel: "التبديل إلى العربية",
     themeLabel: "Switch between light and dark", sizeLabel: "Change text size",
     sizeNames: ["normal", "large", "extra large"], textSize: "Text size: {s}",
@@ -76,7 +94,7 @@ const WORDS = {
     built: "Ready now", research: "Being researched",
     stageLearn: "Learn", stageComm: "Communicate", stageCommunity: "Community",
     rLearn: ["Sign dictionary", "Practice game", "Learned marks"],
-    rCommBuilt: ["Express page"],
+    rCommBuilt: ["Express page", "Personal communication board"],
     rComm: ["Emergency phrase cards", "Type a word to see its signs", "Tools for hearing people to reply"],
     rCommunity: ["Signs suggested by users and checked by specialists", "Videos from deaf signers", "Camera sign recognition"],
     footerBefore: "All rights reserved to Batool · Mentored by ", mentor: "Eng. Abdullah Sherdy",
@@ -85,7 +103,19 @@ const WORDS = {
   ar: {
     skip: "تخطَّ إلى المحتوى",
     navLabel: "القائمة الرئيسية",
-    navHome: "الرئيسية", navSigns: "الإشارات", navQuiz: "تدريب", navExpress: "عبّر", navAbout: "عن بيان",
+    navHome: "الرئيسية", navSigns: "الإشارات", navQuiz: "تدريب", navExpress: "عبّر", navBoard: "لوحتي", navAbout: "عن بيان",
+    boardTitle: "لوحة تواصلي", boardIntro: "كلماتك قريبة منك. اضغط على بطاقة لتظهر كبيرة وتُقرأ بصوت عالٍ.",
+    boardEmpty: "اجعل هذه المساحة لك", boardEmptyText: "اختر الإشارات التي تستخدمها كثيرًا، أو أضف عبارة أو اسمًا من اختيارك بالأسفل.",
+    boardChoose: "اختر إشارات", boardAddPhrase: "أضف عبارة أو اسمًا", boardManage: "ترتيب وتعديل", boardDone: "انتهيت من التعديل",
+    boardLocal: "محفوظة على هذا الجهاز. حذف بيانات المتصفح يزيل لوحتك.", boardUnsaved: "لوحتك متاحة لهذه الزيارة فقط. لم يتمكن المتصفح من حفظها.",
+    boardCount: "{n} من {max} بطاقة", boardSearch: "ابحث عن إشارة للوحة", boardNoSigns: "لا توجد إشارات مطابقة. جرّب كلمة أخرى.",
+    boardAdd: "أضف إلى لوحتي", boardRemoveSign: "أزل من لوحتي", boardAdded: "أُضيفت إلى لوحتك", boardRemoved: "أُزيلت من لوحتك",
+    boardEnglish: "العبارة أو الاسم بالإنجليزية", boardArabic: "العبارة أو الاسم بالعربية", boardPhraseHint: "اكتب بإحدى اللغتين أو كلتيهما، بحد أقصى ١٢٠ حرفًا لكل لغة. تعرض البطاقات النصية كلماتك دون فيديو إشارة.",
+    boardEnglishPh: "For example: Please call my mum", boardArabicPh: "مثال: من فضلك اتصل بأمي",
+    boardSavePhrase: "احفظ العبارة", boardEditPhrase: "تعديل العبارة", boardPhraseSaved: "حُفظت العبارة", boardCancel: "إلغاء التعديل",
+    boardTextCard: "نص شخصي", boardRemove: "إزالة {w}", boardEarlier: "تقديم {w}", boardLater: "تأخير {w}", boardMoved: "تم تحديث ترتيب البطاقات",
+    boardFull: "لوحتك ممتلئة (٤٠ بطاقة). أزل بطاقة لإضافة أخرى.", boardPhraseEmpty: "اكتب عبارة أو اسمًا بإحدى اللغتين على الأقل.",
+    boardPhraseLong: "اجعل العبارة ١٢٠ حرفًا أو أقل لكل لغة.", boardInvalid: "تعذّر تحديث البطاقة. حاول مرة أخرى.",
     langBtn: "English", langLabel: "Switch to English",
     themeLabel: "التبديل بين الوضع الفاتح والداكن", sizeLabel: "تغيير حجم الخط",
     sizeNames: ["عادي", "كبير", "كبير جدًا"], textSize: "حجم الخط: {s}",
@@ -119,7 +149,7 @@ const WORDS = {
     built: "جاهز الآن", research: "قيد البحث",
     stageLearn: "تعلّم", stageComm: "تواصل", stageCommunity: "مجتمع",
     rLearn: ["قاموس الإشارات", "لعبة التدريب", "علامات «تعلّمتها»"],
-    rCommBuilt: ["صفحة «عبّر»"],
+    rCommBuilt: ["صفحة «عبّر»", "لوحة التواصل الشخصية"],
     rComm: ["بطاقات عبارات الطوارئ", "اكتب كلمة لترى إشاراتها", "أدوات تساعد السامعين على الرد"],
     rCommunity: ["إشارات يقترحها المستخدمون ويراجعها مختصون", "فيديوهات من أشخاص صمّ", "التعرّف على الإشارة بالكاميرا"],
     footerBefore: "جميع الحقوق محفوظة لبتول · بإشراف ", mentor: "م. عبدالله شردي",
@@ -333,6 +363,8 @@ function renderSign(id) {
       </h1>
       <p class="detail-desc">${esc(desc(sign))}</p>
       <div class="detail-actions">
+        <button class="btn" type="button" data-action="board-toggle" data-id="${sign.id}" aria-pressed="${state.board.some(item => item.id === `sign-${sign.id}`)}">${icon("star")}<span>${t(state.board.some(item => item.id === `sign-${sign.id}`) ? "boardRemoveSign" : "boardAdd")}</span></button>
+        <a class="btn" href="#board">${t("navBoard")}</a>
         <button class="btn" type="button" data-action="speak" data-id="${sign.id}">${icon("speaker")}${t("listen")}</button>
         <button class="btn learned-btn" type="button" data-action="learned" data-id="${sign.id}" aria-pressed="${learned}">
           <svg class="icon draw-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
@@ -347,6 +379,7 @@ function renderExpress() {
   return `
     <h1 tabindex="-1">${t("expressTitle")}</h1>
     <p class="lead">${t("expressText")}</p>
+    <a class="btn" href="#board">${icon("star")}${t("boardTitle")}</a>
     ${referenceNote()}
     <div class="need-grid">
       ${needs.map((s) => `
@@ -404,13 +437,13 @@ function speak(text, sign, caption = true) {
   speakWithBrowser(text);
 }
 
-function speakWithBrowser(text) {
+function speakWithBrowser(text, lang = state.lang) {
   if (!("speechSynthesis" in window)) { showToast(t("noSpeech")); return; }
   speechSynthesis.cancel();
   // Arabic voices read better without tashkeel (diacritics).
-  const clean = state.lang === "ar" ? text.replace(/[ً-ْ]/g, "") : text;
+  const clean = lang === "ar" ? text.replace(/[ً-ْ]/g, "") : text;
   const voice = new SpeechSynthesisUtterance(clean);
-  voice.lang = state.lang === "ar" ? "ar-SA" : "en-US";
+  voice.lang = lang === "ar" ? "ar-SA" : "en-US";
   voice.rate = 0.85;
   speechSynthesis.speak(voice);
 }
@@ -592,9 +625,9 @@ function cycleSize() {
   showToast(t("textSize", { s: t("sizeNames")[state.size] }));
 }
 
-/* ---------- Router: #home, #signs, #sign-<id>, #quiz, #express, #about, #next ---------- */
+/* ---------- Router: #home, #signs, #sign-<id>, #quiz, #express, #board, #about, #next ---------- */
 
-const PAGES = { home: renderHome, signs: renderSigns, quiz: renderQuiz, express: renderExpress, about: renderAbout, next: renderNext };
+const PAGES = { home: renderHome, signs: renderSigns, quiz: renderQuiz, express: renderExpress, board: renderBoard, about: renderAbout, next: renderNext };
 
 function currentPage() {
   const hash = location.hash.slice(1) || "home";
@@ -635,6 +668,7 @@ function route(firstLoad = false) {
 /* ---------- 6. Clicks and start-up ---------- */
 
 const ACTIONS = {
+  ...BOARD_ACTIONS,
   "toggle-sign"(el) {
     const video = el.closest("[data-sign-player]").querySelector("video");
     if (video.paused) playSign(video);
@@ -724,6 +758,7 @@ async function start() {
     const response = await fetch("data/signs.json");
     if (!response.ok) throw new Error(response.status);
     state.data = await response.json();
+    state.board = PersonalBoard.restore({ version: 1, items: state.board }, signs().map(sign => sign.id));
   } catch {
     view.innerHTML = `<div class="empty"><p>${t("loadError")}</p></div>`;
     return;

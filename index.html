@@ -23,6 +23,8 @@
       document.documentElement.dataset.size = saved("size") || 0;
     } catch (e) { /* storage blocked: defaults are fine */ }
   </script>
+  <script src="board.js" defer></script>
+  <script src="board-view.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -62,6 +64,7 @@
       <a href="#signs" data-page="signs"><svg class="icon" aria-hidden="true"><use href="#i-signs"/></svg><span data-i18n="navSigns">الإشارات</span></a>
       <a href="#quiz" data-page="quiz"><svg class="icon" aria-hidden="true"><use href="#i-quiz"/></svg><span data-i18n="navQuiz">تدريب</span></a>
       <a href="#express" data-page="express"><svg class="icon" aria-hidden="true"><use href="#i-express"/></svg><span data-i18n="navExpress">عبّر</span></a>
+      <a href="#board" data-page="board"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="navBoard">لوحتي</span></a>
       <a href="#about" data-page="about"><svg class="icon" aria-hidden="true"><use href="#i-about"/></svg><span data-i18n="navAbout">عن بيان</span></a>
     </nav>
 

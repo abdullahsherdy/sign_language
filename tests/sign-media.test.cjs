@@ -10,6 +10,8 @@ function app(reduced = false) {
     localStorage: { getItem: () => null },
     setTimeout, clearTimeout,
   });
+  vm.runInContext(fs.readFileSync('board.js', 'utf8'), context);
+  vm.runInContext(fs.readFileSync('board-view.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('app.js', 'utf8').replace(/start\(\);\s*$/, ''), context);
   const data = JSON.parse(fs.readFileSync('data/signs.json', 'utf8'));
   context.data = data;

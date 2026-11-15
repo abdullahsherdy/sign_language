@@ -16,6 +16,16 @@ Each `demonstration` in `data/signs.json` contains `src`, `poster`, `sourceUrl`,
 
 Run the dependency-free rendering checks with `node --test` (Node.js 18+).
 
+## Personal communication board
+
+Open **My board / لوحتي** in the navigation (`#board`). Choose frequently used signs, or save a phrase or name in Arabic, English, or both. You can also save a sign from its dictionary detail page.
+
+Tap a board card to show it fullscreen and speak it aloud. Saved signs keep their real signing videos; personal text cards display words without inventing a sign. If only one language is supplied, the phrase uses that language for display and speech. Speech availability depends on the browser's voices.
+
+Use **Arrange & edit** to move cards earlier or later, edit phrases, or remove cards. The board holds up to 40 cards, with up to 120 characters per language for each phrase.
+
+The board saves in this browser on this device, with no account or server upload. It does not sync between devices. Clearing site data removes the board. If storage is blocked or full, the board continues working for the current visit and shows an unsaved notice. Sign media still needs internet access.
+
 ## Run it on your computer
 
 The signs load from `data/signs.json`, and browsers block that when you double-click `index.html`. Start a small local server in this folder instead:
@@ -42,6 +52,8 @@ All links in the site are relative and pages use hash routes (`#signs`, `#quiz`)
 | `index.html` | Page shell, header, footer and the small interface icons |
 | `style.css` | Design tokens, sticker style, motion, light and dark themes |
 | `app.js` | Pages, language switch, quiz, Express, speech, learned marks |
+| `board.js` | Board validation, restoring, adding, editing and ordering |
+| `board-view.js` | Personal board interface, persistence and text communication |
 | `data/signs.json` | Every sign and category; add a sign by adding one entry |
 | `icons/` | Category illustrations and legacy word drawings; current sign cards use signer posters |
 | `logo.svg`, `favicon.svg`, `wordmark.svg` | Brand marks |
